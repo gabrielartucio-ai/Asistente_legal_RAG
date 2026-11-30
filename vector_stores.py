@@ -17,29 +17,27 @@ Descripción:
     el resto de la arquitectura de base de datos.
 """    
 
+from dotenv import load_dotenv
+load_dotenv()
 from langchain_chroma import Chroma
 from langchain_community.document_loaders import PyPDFDirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
-from pathlib import Path
-from config import *
+import config
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-EMBEDDING_MODEL = EMBEDDING_MODEL
-
-loader = PyPDFDirectoryLoader(PROJECT_ROOT/"Contratos")
+loader = PyPDFDirectoryLoader(config.PROJECT_ROOT/"Contratos")
 documents = loader.load()
 
 print(f"Se cargaron {len(documents)} documentos")
 
 # Se descarga una sola vez y corre 100% en la computadora (sin API key ni límites)
 embeddings = HuggingFaceEmbeddings(
-    model_name=EMBEDDING_MODEL
+    model_name=config.EMBEDDING_MODEL
 )
 
 text_splitter = RecursiveCharacterTextSplitter(
-    chunk_size = 5000,
-    chunk_overlap = 1000
+    chunk_size = 1500,
+    chunk_overlap = 250
 )
 split_documents = text_splitter.split_documents(documents)
 
@@ -48,7 +46,7 @@ print(f"Se crearon {len(split_documents)} chunks")
 vectorstore = Chroma.from_documents(
     split_documents,
     embedding=embeddings,
-    persist_directory=str(PROJECT_ROOT/"Chroma_db")
+    persist_directory=str(config.PROJECT_ROOT/"Chroma_db")
 )
 
 consulta = "¿Dónde se encuentra el local del contrato en el que participa María Jiménez Campos?"
